@@ -123,9 +123,14 @@ public class ToolchainDiscovererTest {
             assertTrue(!updater.isAlive(), "cache updater did not finish");
             assertTrue(updaterFailure.get() == null, "cache updater failed: " + updaterFailure.get());
 
+            Path cacheFile = temporaryDirectory.resolve(ToolchainDiscoverer.DISCOVERED_TOOLCHAINS_CACHE_XML);
+            String firstSnapshot = new String(Files.readAllBytes(cacheFile), StandardCharsets.UTF_8);
+            assertTrue(
+                    !firstSnapshot.contains(secondJdk.toString()),
+                    "the blocked writer's snapshot unexpectedly included a concurrent cache update");
+
             invokeWriteCache(discoverer);
 
-            Path cacheFile = temporaryDirectory.resolve(ToolchainDiscoverer.DISCOVERED_TOOLCHAINS_CACHE_XML);
             String cacheContents = new String(Files.readAllBytes(cacheFile), StandardCharsets.UTF_8);
             assertTrue(
                     cacheContents.contains(secondJdk.toString()),
