@@ -240,10 +240,24 @@ public class ToolchainDiscoverer {
     ToolchainModel getToolchainModel(Path jdk) {
         ToolchainModel model = cache.get(jdk);
         if (model == null) {
+            // Probe the JDK outside of any lock: running 'java -XshowSettings'
+            // can take a while and must not serialize the parallel discovery.
             model = doGetToolchainModel(jdk);
             if (model != null) {
-                cache.put(jdk, model);
-                cacheModified = true;
+                // Coordinate the cache update with writeCache(), which runs on
+                // the singleton discoverer and clears 'cacheModified' after
+                // persisting. Without this synchronization a worker from
+                // parallelStream() can mark the cache dirty *while*
+                // writeCache() is persisting it, and the subsequent
+                // 'cacheModified = false' silently swallows that update, so
+                // the newly discovered toolchain is never written to the
+                // cache file. 'cacheModified' being volatile only guarantees
+                // visibility of the write, it does not make the
+                // check-then-act sequence atomic (GH-173).
+                synchronized (this) {
+                    cache.put(jdk, model);
+                    cacheModified = true;
+                }
             }
         }
         return model;
