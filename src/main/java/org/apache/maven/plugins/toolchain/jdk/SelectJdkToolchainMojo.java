@@ -53,7 +53,7 @@ import static org.apache.maven.plugins.toolchain.jdk.ToolchainDiscoverer.VERSION
  *
  * @since 3.2.0
  */
-@Mojo(name = "select-jdk-toolchain", defaultPhase = LifecyclePhase.VALIDATE)
+@Mojo(name = "select-jdk-toolchain", defaultPhase = LifecyclePhase.VALIDATE, threadSafe = true)
 public class SelectJdkToolchainMojo extends AbstractMojo {
 
     public static final String TOOLCHAIN_TYPE_JDK = "jdk";
