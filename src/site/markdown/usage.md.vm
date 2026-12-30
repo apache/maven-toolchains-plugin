@@ -109,6 +109,23 @@ See [Toolchains Descriptor](/ref/current/maven-core/toolchains.html) for details
 
 You can read more about which elements the JDK toolchain proposes in the [Guide to Using Toolchains](https://maven.apache.org/guides/mini/guide-using-toolchains.html#JDK_Toolchain).
 
+Selecting among matching JDKs
+-----------------------------
+
+For `select-jdk-toolchain`, the default `IfMatch` mode first checks the JDK
+running Maven. If it satisfies all constraints, no external toolchain is
+selected. Otherwise the goal selects the first matching configured JDK from
+`toolchains.xml`, in the order returned by Maven's toolchain manager.
+
+If no configured JDK matches and discovery is enabled, the goal checks
+discovered JDKs in the order determined by the `comparator` parameter and
+selects the first match. The comparator does not reorder entries in
+`toolchains.xml`. Set `discover` to `false` to disable discovery.
+
+With `IfSame`, the goal also avoids selecting an external toolchain when the
+selected JDK is the running JDK. With `Never`, it always selects a matching
+toolchain. The goal fails if it cannot find a match.
+
 Generic Plugin configuration information
 ----------------------------------------
 
