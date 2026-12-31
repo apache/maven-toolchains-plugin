@@ -67,6 +67,13 @@ public class ToolchainMojo extends AbstractMojo {
     @Parameter(required = true)
     private ToolchainsRequirement toolchains;
 
+    /**
+     * Fail the build when a required toolchain cannot be found.
+     * When disabled, missing toolchains are reported as warnings.
+     */
+    @Parameter(property = "toolchain.fail", defaultValue = "true")
+    private boolean fail = true;
+
     @Inject
     public ToolchainMojo(ToolchainManagerPrivate toolchainManagerPrivate) {
         this.toolchainManagerPrivate = toolchainManagerPrivate;
@@ -93,6 +100,11 @@ public class ToolchainMojo extends AbstractMojo {
             for (String type : nonMatchedTypes) {
                 buff.append(System.lineSeparator());
                 buff.append(getToolchainRequirementAsString(type, toolchains.getParams(type)));
+            }
+
+            if (!fail) {
+                getLog().warn(buff.toString());
+                return;
             }
 
             getLog().error(buff.toString());
@@ -149,7 +161,7 @@ public class ToolchainMojo extends AbstractMojo {
             throw new MojoExecutionException("Misconfigured toolchains.", ex);
         }
 
-        getLog().error("No toolchain " + (typeFound == 0 ? "found" : ("matched from " + typeFound + " found"))
+        getLog().debug("No toolchain " + (typeFound == 0 ? "found" : ("matched from " + typeFound + " found"))
                 + " for type " + type);
 
         return false;
